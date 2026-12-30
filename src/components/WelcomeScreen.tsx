@@ -4,13 +4,14 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Image,
   ScrollView
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import {
   Check,
   Sparkles,
@@ -31,21 +32,41 @@ import { BrandLogo } from './BrandLogo';
 export const WelcomeScreen: React.FC = () => {
   const { language, setLanguage, t, setHasPassedWelcome } = useApp();
   const [selectedProduct, setSelectedProduct] = useState<ProductVisualSpec | null>(null);
+  const {
+    insets,
+    isCompact,
+    isTablet,
+    horizontalPadding,
+    contentMaxWidth,
+    productCardWidth,
+    showcaseImageHeight,
+  } = useResponsive();
 
   const isHindi = language === 'hi';
+  const logoSize = isCompact ? 84 : isTablet ? 120 : 104;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingHorizontal: horizontalPadding,
+            paddingTop: isCompact ? 12 : 16,
+            paddingBottom: Math.max(insets.bottom, 20) + 16,
+            maxWidth: contentMaxWidth,
+            width: '100%',
+            alignSelf: 'center',
+          },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Brand Header */}
         <View style={styles.header}>
           <BrandLogo
-            size={108}
+            size={logoSize}
             withCardFrame
             style={styles.logoFrame}
           />
@@ -55,8 +76,15 @@ export const WelcomeScreen: React.FC = () => {
             <Text style={styles.badgeText}>Karigari Craft Collective</Text>
           </View>
 
-          <Text style={styles.brandTitle}>कारीगरी • KARIGARI</Text>
-          <Text style={styles.tagline}>
+          <Text
+            style={[styles.brandTitle, isCompact && { fontSize: 22 }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            कारीगरी • KARIGARI
+          </Text>
+          <Text style={[styles.tagline, isCompact && { fontSize: 14 }]}>
             {isHindi ? 'हुनर से आत्मनिर्भरता तक' : 'Empowering Hands. Preserving Heritage.'}
           </Text>
 
@@ -103,10 +131,10 @@ export const WelcomeScreen: React.FC = () => {
                 key={prod.id}
                 activeOpacity={0.85}
                 onPress={() => setSelectedProduct(prod)}
-                style={styles.productCard}
+                style={[styles.productCard, { width: productCardWidth }]}
               >
                 {/* Product Image Frame */}
-                <View style={styles.productImageFrame}>
+                <View style={[styles.productImageFrame, { height: showcaseImageHeight }]}>
                   <Image
                     source={prod.image}
                     style={styles.productImage}
@@ -169,8 +197,15 @@ export const WelcomeScreen: React.FC = () => {
                 <Check size={14} color="#FFFFFF" strokeWidth={3} />
               </View>
             )}
-            <Text style={styles.langMainText}>हिंदी</Text>
-            <Text style={styles.langSubText}>नमस्ते व स्वागत</Text>
+            <Text
+              style={styles.langMainText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              हिंदी
+            </Text>
+            <Text style={styles.langSubText} numberOfLines={1}>नमस्ते व स्वागत</Text>
           </TouchableOpacity>
 
           {/* English */}
@@ -187,8 +222,15 @@ export const WelcomeScreen: React.FC = () => {
                 <Check size={14} color="#FFFFFF" strokeWidth={3} />
               </View>
             )}
-            <Text style={styles.langMainText}>English</Text>
-            <Text style={styles.langSubText}>Welcome</Text>
+            <Text
+              style={styles.langMainText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              English
+            </Text>
+            <Text style={styles.langSubText} numberOfLines={1}>Welcome</Text>
           </TouchableOpacity>
         </View>
 
@@ -236,7 +278,8 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 16
+    marginBottom: 16,
+    width: '100%'
   },
   logoFrame: {
     marginBottom: 12
@@ -326,7 +369,6 @@ const styles = StyleSheet.create({
     gap: 12
   },
   productCard: {
-    width: 190,
     backgroundColor: theme.colors.white,
     borderRadius: 16,
     overflow: 'hidden',
@@ -340,7 +382,6 @@ const styles = StyleSheet.create({
   },
   productImageFrame: {
     width: '100%',
-    height: 140,
     backgroundColor: theme.colors.warmCreamAlt,
     position: 'relative'
   },

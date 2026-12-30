@@ -9,11 +9,13 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import { CheckCircle2, Clock, ShieldCheck } from 'lucide-react-native';
 import { getProductImage } from '../utils/productImages';
 
 export const ArtisanEarnings: React.FC = () => {
   const { currentUser, earnings, orders, t, language, showToast } = useApp();
+  const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
   const myEarnings = earnings.filter((e) => e.artisanId === artisanId);
@@ -27,7 +29,18 @@ export const ArtisanEarnings: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Title */}
       <Text style={styles.pageTitle}>{t.earningsTitle}</Text>
       <Text style={styles.pageSub}>{t.earningsSubtitle}</Text>
@@ -44,7 +57,12 @@ export const ArtisanEarnings: React.FC = () => {
           </View>
         </View>
 
-        <Text style={styles.heroAmount}>
+        <Text
+          style={[styles.heroAmount, isCompact && { fontSize: 28 }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
           ₹{totalMonthEarnings.toLocaleString('en-IN')}
         </Text>
 
@@ -52,11 +70,15 @@ export const ArtisanEarnings: React.FC = () => {
         <View style={styles.breakdownRow}>
           <View style={styles.breakdownCol}>
             <Text style={styles.breakdownLabel}>{t.paidToDate}</Text>
-            <Text style={styles.paidAmount}>₹{totalPaid.toLocaleString('en-IN')}</Text>
+            <Text style={styles.paidAmount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              ₹{totalPaid.toLocaleString('en-IN')}
+            </Text>
           </View>
           <View style={[styles.breakdownCol, { borderLeftWidth: 1, borderLeftColor: theme.colors.lightBorder, paddingLeft: 16 }]}>
             <Text style={styles.breakdownLabel}>{t.pendingApproval}</Text>
-            <Text style={styles.pendingAmount}>₹{totalPending.toLocaleString('en-IN')}</Text>
+            <Text style={styles.pendingAmount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              ₹{totalPending.toLocaleString('en-IN')}
+            </Text>
           </View>
         </View>
 
@@ -157,9 +179,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 8
   },
   heroLabel: {
+    flexShrink: 1,
     fontSize: 11,
     fontWeight: '700',
     color: theme.colors.mutedGrey,
@@ -264,6 +289,7 @@ const styles = StyleSheet.create({
     marginTop: 2
   },
   itemAmount: {
+    flexShrink: 0,
     fontSize: 16,
     fontWeight: '900',
     color: theme.colors.deepBrown

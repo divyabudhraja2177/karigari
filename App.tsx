@@ -1,15 +1,18 @@
 import React from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   StyleSheet,
-  Platform,
-  StatusBar as RNStatusBar
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './src/context/AppContext';
 import { theme } from './src/theme';
+import { useResponsive } from './src/utils/responsive';
 import { WelcomeScreen } from './src/components/WelcomeScreen';
 import { ArtisanHeader } from './src/components/ArtisanHeader';
 import { ArtisanNav } from './src/components/ArtisanNav';
@@ -24,6 +27,7 @@ import { MobileImpactAnalytics } from './src/components/MobileImpactAnalytics';
 
 const MainScreen: React.FC = () => {
   const { hasPassedWelcome, currentTab, toast } = useApp();
+  const { toastBottomOffset, horizontalPadding, contentMaxWidth } = useResponsive();
 
   if (!hasPassedWelcome) {
     return <WelcomeScreen />;
@@ -53,7 +57,7 @@ const MainScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <View style={styles.container}>
         <ArtisanHeader />
@@ -67,16 +71,28 @@ const MainScreen: React.FC = () => {
         {/* Global Floating Toast */}
         {toast && (
           <View
+            pointerEvents="none"
             style={[
-              styles.toastContainer,
-              toast.type === 'error'
-                ? styles.toastError
-                : toast.type === 'info'
-                ? styles.toastInfo
-                : styles.toastSuccess
+              styles.toastWrapper,
+              {
+                bottom: toastBottomOffset,
+                paddingHorizontal: horizontalPadding,
+              },
             ]}
           >
-            <Text style={styles.toastText}>{toast.message}</Text>
+            <View
+              style={[
+                styles.toastContainer,
+                { maxWidth: contentMaxWidth },
+                toast.type === 'error'
+                  ? styles.toastError
+                  : toast.type === 'info'
+                  ? styles.toastInfo
+                  : styles.toastSuccess
+              ]}
+            >
+              <Text style={styles.toastText}>{toast.message}</Text>
+            </View>
           </View>
         )}
       </View>
@@ -86,17 +102,18 @@ const MainScreen: React.FC = () => {
 
 export default function App() {
   return (
-    <AppProvider>
-      <MainScreen />
-    </AppProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <AppProvider>
+        <MainScreen />
+      </AppProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.warmCream,
-    paddingTop: Platform.OS === 'android' ? (RNStatusBar.currentHeight || 0) : 0,
+    backgroundColor: theme.colors.white,
   },
   container: {
     flex: 1,
@@ -106,11 +123,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.warmCream,
   },
-  toastContainer: {
+  toastWrapper: {
     position: 'absolute',
-    bottom: 95,
-    left: 20,
-    right: 20,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  toastContainer: {
+    width: '100%',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
@@ -120,7 +141,6 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 6,
     alignItems: 'center',
-    zIndex: 9999,
   },
   toastSuccess: {
     backgroundColor: theme.colors.sageGreenDark,

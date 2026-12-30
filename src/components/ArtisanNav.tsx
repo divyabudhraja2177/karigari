@@ -6,11 +6,11 @@ import {
   TouchableOpacity,
   Modal,
   Image,
-  ScrollView,
-  SafeAreaView
+  ScrollView
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import {
   Home,
   PackageCheck,
@@ -36,6 +36,17 @@ export const ArtisanNav: React.FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [selectedProductSpec, setSelectedProductSpec] = useState<ProductVisualSpec | null>(null);
+  const {
+    insets,
+    isCompact,
+    horizontalPadding,
+    contentMaxWidth,
+    sheetMaxWidth,
+    tabBarBottomPadding,
+    sheetBottomPadding,
+    modalMaxHeight,
+    catalogImageHeight,
+  } = useResponsive();
 
   const isPrimaryTab = currentTab === 'home' || currentTab === 'orders' || currentTab === 'earnings';
 
@@ -46,8 +57,9 @@ export const ArtisanNav: React.FC = () => {
 
   return (
     <>
-      {/* Bottom 4-Item Floating Tab Bar */}
-      <View style={styles.navBar}>
+      {/* Bottom 4-Item Tab Bar */}
+      <View style={[styles.navBar, { paddingBottom: tabBarBottomPadding }]}>
+        <View style={[styles.navInner, { maxWidth: contentMaxWidth }]}>
         {/* Destination 1: Home */}
         <TouchableOpacity
           activeOpacity={0.7}
@@ -71,6 +83,10 @@ export const ArtisanNav: React.FC = () => {
               styles.navText,
               currentTab === 'home' && styles.navTextActive
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
           >
             {t.navHome}
           </Text>
@@ -99,6 +115,10 @@ export const ArtisanNav: React.FC = () => {
               styles.navText,
               currentTab === 'orders' && styles.navTextActive
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
           >
             {t.navOrders}
           </Text>
@@ -127,6 +147,10 @@ export const ArtisanNav: React.FC = () => {
               styles.navText,
               currentTab === 'earnings' && styles.navTextActive
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
           >
             {t.navEarnings}
           </Text>
@@ -155,10 +179,15 @@ export const ArtisanNav: React.FC = () => {
               styles.navText,
               !isPrimaryTab && styles.navTextActive
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
           >
             {language === 'hi' ? 'अन्य' : 'More'}
           </Text>
         </TouchableOpacity>
+        </View>
       </View>
 
       {/* Slide-Up Bottom Drawer Modal */}
@@ -166,101 +195,124 @@ export const ArtisanNav: React.FC = () => {
         visible={isDrawerOpen}
         animationType="slide"
         transparent={true}
+        statusBarTranslucent={true}
         onRequestClose={() => setIsDrawerOpen(false)}
       >
-        <TouchableOpacity
-          style={styles.modalBackdrop}
-          activeOpacity={1}
-          onPress={() => setIsDrawerOpen(false)}
-        >
-          <View style={styles.drawerContent} onStartShouldSetResponder={() => true}>
+        <View style={styles.modalBackdrop}>
+          <TouchableOpacity
+            style={styles.backdropDismiss}
+            activeOpacity={1}
+            onPress={() => setIsDrawerOpen(false)}
+          />
+          <View
+            style={[
+              styles.drawerContent,
+              {
+                maxWidth: sheetMaxWidth,
+                width: '100%',
+                alignSelf: 'center',
+                maxHeight: modalMaxHeight,
+                paddingHorizontal: horizontalPadding,
+                paddingBottom: sheetBottomPadding,
+              },
+            ]}
+          >
             {/* Header */}
             <View style={styles.drawerHeader}>
               <View style={styles.drawerTitleRow}>
                 <View style={styles.drawerTitleIcon}>
                   <MoreHorizontal size={18} color={theme.colors.deepBrown} />
                 </View>
-                <Text style={styles.drawerTitle}>
+                <Text style={styles.drawerTitle} numberOfLines={1}>
                   {language === 'hi' ? 'अन्य सुविधाएं व सेवाएं' : 'Craft Services & Tools'}
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setIsDrawerOpen(false)}
                 style={styles.closeBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <X size={20} color={theme.colors.mutedGrey} />
               </TouchableOpacity>
             </View>
 
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.drawerScrollContent}
+            >
             {/* 2-Column Grid */}
             <View style={styles.drawerGrid}>
-              {/* Working Hours */}
-              <TouchableOpacity
-                onPress={() => selectTab('hours')}
-                style={[
-                  styles.drawerCard,
-                  currentTab === 'hours' && styles.drawerCardActive
-                ]}
-              >
-                <View style={styles.drawerCardIcon}>
-                  <Clock size={20} color={theme.colors.deepBrown} />
-                </View>
-                <Text style={styles.drawerCardTitle}>{t.navHours}</Text>
-                <Text style={styles.drawerCardSub}>
-                  {language === 'hi' ? 'समय दर्ज करें' : 'Log craft hours'}
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.drawerRow}>
+                {/* Working Hours */}
+                <TouchableOpacity
+                  onPress={() => selectTab('hours')}
+                  style={[
+                    styles.drawerCard,
+                    currentTab === 'hours' && styles.drawerCardActive
+                  ]}
+                >
+                  <View style={styles.drawerCardIcon}>
+                    <Clock size={20} color={theme.colors.deepBrown} />
+                  </View>
+                  <Text style={styles.drawerCardTitle} numberOfLines={1}>{t.navHours}</Text>
+                  <Text style={styles.drawerCardSub} numberOfLines={1}>
+                    {language === 'hi' ? 'समय दर्ज करें' : 'Log craft hours'}
+                  </Text>
+                </TouchableOpacity>
 
-              {/* Materials */}
-              <TouchableOpacity
-                onPress={() => selectTab('materials')}
-                style={[
-                  styles.drawerCard,
-                  currentTab === 'materials' && styles.drawerCardActive
-                ]}
-              >
-                <View style={styles.drawerCardIcon}>
-                  <Layers size={20} color={theme.colors.deepBrown} />
-                </View>
-                <Text style={styles.drawerCardTitle}>{t.navMaterials}</Text>
-                <Text style={styles.drawerCardSub}>
-                  {language === 'hi' ? 'कच्चा माल व ज़िप' : 'Zips & Linings'}
-                </Text>
-              </TouchableOpacity>
+                {/* Materials */}
+                <TouchableOpacity
+                  onPress={() => selectTab('materials')}
+                  style={[
+                    styles.drawerCard,
+                    currentTab === 'materials' && styles.drawerCardActive
+                  ]}
+                >
+                  <View style={styles.drawerCardIcon}>
+                    <Layers size={20} color={theme.colors.deepBrown} />
+                  </View>
+                  <Text style={styles.drawerCardTitle} numberOfLines={1}>{t.navMaterials}</Text>
+                  <Text style={styles.drawerCardSub} numberOfLines={1}>
+                    {language === 'hi' ? 'कच्चा माल व ज़िप' : 'Zips & Linings'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
-              {/* Impact Surveys */}
-              <TouchableOpacity
-                onPress={() => selectTab('surveys')}
-                style={[
-                  styles.drawerCard,
-                  currentTab === 'surveys' && styles.drawerCardActive
-                ]}
-              >
-                <View style={styles.drawerCardIcon}>
-                  <ClipboardCheck size={20} color={theme.colors.deepBrown} />
-                </View>
-                <Text style={styles.drawerCardTitle}>{t.navSurveys}</Text>
-                <Text style={styles.drawerCardSub}>
-                  {language === 'hi' ? 'प्रभाव समीक्षा' : 'Impact survey'}
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.drawerRow}>
+                {/* Impact Surveys */}
+                <TouchableOpacity
+                  onPress={() => selectTab('surveys')}
+                  style={[
+                    styles.drawerCard,
+                    currentTab === 'surveys' && styles.drawerCardActive
+                  ]}
+                >
+                  <View style={styles.drawerCardIcon}>
+                    <ClipboardCheck size={20} color={theme.colors.deepBrown} />
+                  </View>
+                  <Text style={styles.drawerCardTitle} numberOfLines={1}>{t.navSurveys}</Text>
+                  <Text style={styles.drawerCardSub} numberOfLines={1}>
+                    {language === 'hi' ? 'प्रभाव समीक्षा' : 'Impact survey'}
+                  </Text>
+                </TouchableOpacity>
 
-              {/* Profile */}
-              <TouchableOpacity
-                onPress={() => selectTab('profile')}
-                style={[
-                  styles.drawerCard,
-                  currentTab === 'profile' && styles.drawerCardActive
-                ]}
-              >
-                <View style={styles.drawerCardIcon}>
-                  <User size={20} color={theme.colors.deepBrown} />
-                </View>
-                <Text style={styles.drawerCardTitle}>{t.navProfile}</Text>
-                <Text style={styles.drawerCardSub}>
-                  {language === 'hi' ? 'प्रोफ़ाइल व सहायता' : 'NGO helpline'}
-                </Text>
-              </TouchableOpacity>
+                {/* Profile */}
+                <TouchableOpacity
+                  onPress={() => selectTab('profile')}
+                  style={[
+                    styles.drawerCard,
+                    currentTab === 'profile' && styles.drawerCardActive
+                  ]}
+                >
+                  <View style={styles.drawerCardIcon}>
+                    <User size={20} color={theme.colors.deepBrown} />
+                  </View>
+                  <Text style={styles.drawerCardTitle} numberOfLines={1}>{t.navProfile}</Text>
+                  <Text style={styles.drawerCardSub} numberOfLines={1}>
+                    {language === 'hi' ? 'प्रोफ़ाइल व सहायता' : 'NGO helpline'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* Featured Item 1: Craft Products Catalog Showcase */}
@@ -275,8 +327,8 @@ export const ArtisanNav: React.FC = () => {
               <View style={styles.catalogIconBox}>
                 <Palette size={20} color={theme.colors.dustyPinkDark} />
               </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                   <Text style={styles.catalogTitle}>
                     {language === 'hi' ? 'हस्तशिल्प उत्पाद कैटलॉग' : 'Craft Products Catalog'}
                   </Text>
@@ -294,11 +346,13 @@ export const ArtisanNav: React.FC = () => {
                 </Text>
               </View>
               {/* Mini thumbs preview */}
-              <View style={styles.catalogMiniThumbs}>
-                {curatedProductVisuals.slice(0, 3).map((p) => (
-                  <Image key={p.id} source={p.image} style={styles.catalogMiniThumb} />
-                ))}
-              </View>
+              {!isCompact && (
+                <View style={styles.catalogMiniThumbs}>
+                  {curatedProductVisuals.slice(0, 3).map((p) => (
+                    <Image key={p.id} source={p.image} style={styles.catalogMiniThumb} />
+                  ))}
+                </View>
+              )}
             </TouchableOpacity>
 
             {/* Featured Item 2: Socio-Economic Impact Analytics (Main Client Feature) */}
@@ -312,8 +366,8 @@ export const ArtisanNav: React.FC = () => {
               <View style={styles.impactIcon}>
                 <TrendingUp size={22} color={theme.colors.sageGreenDark} />
               </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                   <Text style={styles.impactTitle}>
                     {language === 'hi' ? 'डेटा एनालिटिक्स व प्रभाव रिपोर्ट' : 'Impact Analytics & Reports'}
                   </Text>
@@ -330,8 +384,9 @@ export const ArtisanNav: React.FC = () => {
                 </Text>
               </View>
             </TouchableOpacity>
+            </ScrollView>
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
 
       {/* Craft Products Catalog Full Screen Modal */}
@@ -341,27 +396,42 @@ export const ArtisanNav: React.FC = () => {
         transparent={false}
         onRequestClose={() => setShowCatalogModal(false)}
       >
-        <SafeAreaView style={styles.catalogModalSafeArea}>
-          <View style={styles.catalogModalHeader}>
-            <View>
-              <Text style={styles.catalogModalHeading}>
-                {language === 'hi' ? 'कारीगरी शिल्प कैटलॉग' : 'Craft Products Catalog'}
-              </Text>
-              <Text style={styles.catalogModalSub}>
-                {language === 'hi'
-                  ? 'मानकीकृत पारिश्रमिक दरें व निर्माण गाइड'
-                  : 'Handcrafted items, standardized rates & specs'}
-              </Text>
+        <View style={[styles.catalogModalSafeArea, { paddingTop: insets.top }]}>
+          <View style={[styles.catalogModalHeader, { paddingHorizontal: horizontalPadding }]}>
+            <View style={styles.catalogModalHeaderInner}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.catalogModalHeading} numberOfLines={1}>
+                  {language === 'hi' ? 'कारीगरी शिल्प कैटलॉग' : 'Craft Products Catalog'}
+                </Text>
+                <Text style={styles.catalogModalSub} numberOfLines={2}>
+                  {language === 'hi'
+                    ? 'मानकीकृत पारिश्रमिक दरें व निर्माण गाइड'
+                    : 'Handcrafted items, standardized rates & specs'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowCatalogModal(false)}
+                style={styles.catalogCloseBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <X size={20} color={theme.colors.deepBrown} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={() => setShowCatalogModal(false)}
-              style={styles.catalogCloseBtn}
-            >
-              <X size={20} color={theme.colors.deepBrown} />
-            </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.catalogModalScroll}>
+          <ScrollView
+            style={styles.catalogModalScrollView}
+            contentContainerStyle={[
+              styles.catalogModalScroll,
+              {
+                paddingHorizontal: horizontalPadding,
+                paddingBottom: Math.max(insets.bottom, 16) + 16,
+                maxWidth: contentMaxWidth,
+                width: '100%',
+                alignSelf: 'center',
+              },
+            ]}
+          >
             {curatedProductVisuals.map((prod) => (
               <TouchableOpacity
                 key={prod.id}
@@ -374,7 +444,11 @@ export const ArtisanNav: React.FC = () => {
                 }}
                 style={styles.catalogModalCard}
               >
-                <Image source={prod.image} style={styles.catalogModalImg} resizeMode="cover" />
+                <Image
+                  source={prod.image}
+                  style={[styles.catalogModalImg, { height: catalogImageHeight }]}
+                  resizeMode="cover"
+                />
                 <View style={styles.catalogModalCardBody}>
                   <View style={styles.catalogModalTopRow}>
                     <Text style={styles.catalogModalCat}>{prod.category}</Text>
@@ -404,7 +478,7 @@ export const ArtisanNav: React.FC = () => {
               </TouchableOpacity>
             ))}
           </ScrollView>
-        </SafeAreaView>
+        </View>
       </Modal>
 
       {/* Product Spec Detail Modal */}
@@ -420,8 +494,7 @@ export const ArtisanNav: React.FC = () => {
 const styles = StyleSheet.create({
   navBar: {
     backgroundColor: theme.colors.white,
-    flexDirection: 'row',
-    paddingVertical: 8,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: theme.colors.lightBorder,
     shadowColor: theme.colors.deepBrown,
@@ -430,10 +503,17 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 8
   },
+  navInner: {
+    width: '100%',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    paddingHorizontal: 4
+  },
   navItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 3
+    gap: 3,
+    paddingHorizontal: 2
   },
   iconWrapper: {
     width: 44,
@@ -459,25 +539,36 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(42, 37, 35, 0.55)',
     justifyContent: 'flex-end'
   },
+  backdropDismiss: {
+    flex: 1,
+    width: '100%'
+  },
   drawerContent: {
     backgroundColor: theme.colors.white,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
-    padding: 20,
-    paddingBottom: 36
+    paddingTop: 20,
+    overflow: 'hidden'
+  },
+  drawerScrollContent: {
+    paddingBottom: 4
   },
   drawerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     marginBottom: 16
   },
   drawerTitleRow: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8
   },
   drawerTitleIcon: {
+    flexShrink: 0,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -486,21 +577,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   drawerTitle: {
+    flex: 1,
     fontSize: 16,
     fontWeight: '800',
     color: theme.colors.deepBrown
   },
   closeBtn: {
+    flexShrink: 0,
     padding: 6
   },
   drawerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 10,
     marginBottom: 12
   },
+  drawerRow: {
+    flexDirection: 'row',
+    gap: 10
+  },
   drawerCard: {
-    width: '48%',
+    flex: 1,
     backgroundColor: theme.colors.warmCream,
     padding: 14,
     borderRadius: theme.radius.md,
@@ -643,17 +738,22 @@ const styles = StyleSheet.create({
   },
   catalogModalSafeArea: {
     flex: 1,
-    backgroundColor: theme.colors.warmCream
+    backgroundColor: theme.colors.white
   },
   catalogModalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
     paddingVertical: 14,
     backgroundColor: theme.colors.white,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.lightBorder
+  },
+  catalogModalHeaderInner: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12
   },
   catalogModalHeading: {
     fontSize: 18,
@@ -666,6 +766,7 @@ const styles = StyleSheet.create({
     marginTop: 2
   },
   catalogCloseBtn: {
+    flexShrink: 0,
     width: 34,
     height: 34,
     borderRadius: 17,
@@ -673,9 +774,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
+  catalogModalScrollView: {
+    flex: 1,
+    backgroundColor: theme.colors.warmCream
+  },
   catalogModalScroll: {
-    padding: 16,
-    gap: 14
+    paddingTop: 16,
+    gap: 14,
+    backgroundColor: theme.colors.warmCream,
+    flexGrow: 1
   },
   catalogModalCard: {
     backgroundColor: theme.colors.white,
@@ -690,8 +797,7 @@ const styles = StyleSheet.create({
     elevation: 3
   },
   catalogModalImg: {
-    width: '100%',
-    height: 170
+    width: '100%'
   },
   catalogModalCardBody: {
     padding: 14

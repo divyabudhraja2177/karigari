@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import {
   PackageCheck,
   CircleDollarSign,
@@ -58,9 +59,28 @@ export const ArtisanHome: React.FC = () => {
   const hoursThisWeek = myHours.reduce((sum, h) => sum + h.durationHours, 0);
 
   const [selectedProductSpec, setSelectedProductSpec] = useState<ProductVisualSpec | null>(null);
+  const {
+    isCompact,
+    horizontalPadding,
+    contentMaxWidth,
+    productCardWidth,
+    showcaseImageHeight,
+    bannerImageHeight,
+  } = useResponsive();
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Greeting Banner */}
       <View style={styles.heroCard}>
         <Text style={styles.dateText}>
@@ -91,17 +111,19 @@ export const ArtisanHome: React.FC = () => {
           style={[styles.kpiCard, { borderLeftColor: theme.colors.dustyPink }]}
         >
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>{t.q1WorkTitle}</Text>
+            <Text style={styles.kpiLabel} numberOfLines={2}>{t.q1WorkTitle}</Text>
             <View style={[styles.kpiIconBox, { backgroundColor: theme.colors.dustyPinkLight }]}>
               <PackageCheck size={18} color={theme.colors.dustyPinkDark} />
             </View>
           </View>
-          <Text style={styles.kpiValue}>{activeOrders.length}</Text>
+          <Text style={[styles.kpiValue, isCompact && { fontSize: 20 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {activeOrders.length}
+          </Text>
           <Text style={styles.kpiSub}>
             {activeOrders.length === 1 ? t.q1WorkDesc : t.q1WorkDescPlural}
           </Text>
           <View style={styles.kpiFooter}>
-            <Text style={[styles.kpiLinkText, { color: theme.colors.dustyPinkDark }]}>
+            <Text style={[styles.kpiLinkText, { color: theme.colors.dustyPinkDark }]} numberOfLines={1}>
               {t.btnViewOrders}
             </Text>
             <ChevronRight size={14} color={theme.colors.dustyPinkDark} />
@@ -115,15 +137,17 @@ export const ArtisanHome: React.FC = () => {
           style={[styles.kpiCard, { borderLeftColor: theme.colors.sageGreen }]}
         >
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>{t.q2EarnTitle}</Text>
+            <Text style={styles.kpiLabel} numberOfLines={2}>{t.q2EarnTitle}</Text>
             <View style={[styles.kpiIconBox, { backgroundColor: theme.colors.sageGreenLight }]}>
               <CircleDollarSign size={18} color={theme.colors.sageGreenDark} />
             </View>
           </View>
-          <Text style={styles.kpiValue}>₹{totalEarnedThisMonth.toLocaleString('en-IN')}</Text>
+          <Text style={[styles.kpiValue, isCompact && { fontSize: 20 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            ₹{totalEarnedThisMonth.toLocaleString('en-IN')}
+          </Text>
           <Text style={styles.kpiSub}>{t.q2EarnDesc}</Text>
           <View style={styles.kpiFooter}>
-            <Text style={[styles.kpiLinkText, { color: theme.colors.sageGreenDark }]}>
+            <Text style={[styles.kpiLinkText, { color: theme.colors.sageGreenDark }]} numberOfLines={1}>
               {language === 'hi' ? 'खाता देखें' : 'View Ledger'}
             </Text>
             <ChevronRight size={14} color={theme.colors.sageGreenDark} />
@@ -146,7 +170,7 @@ export const ArtisanHome: React.FC = () => {
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={() => setSelectedProductSpec(getProductSpec(urgentOrder.productId, urgentOrder.productCategory))}
-            style={styles.urgentImageBanner}
+            style={[styles.urgentImageBanner, { height: bannerImageHeight }]}
           >
             <Image
               source={getProductImage(urgentOrder.productId, urgentOrder.productCategory, urgentOrder.proofUrl)}
@@ -237,9 +261,13 @@ export const ArtisanHome: React.FC = () => {
               key={prod.id}
               activeOpacity={0.85}
               onPress={() => setSelectedProductSpec(prod)}
-              style={styles.showcaseCard}
+              style={[styles.showcaseCard, { width: productCardWidth }]}
             >
-              <Image source={prod.image} style={styles.showcaseImage} resizeMode="cover" />
+              <Image
+                source={prod.image}
+                style={[styles.showcaseImage, { height: showcaseImageHeight }]}
+                resizeMode="cover"
+              />
               <View style={styles.showcaseRateBadge}>
                 <Text style={styles.showcaseRateText}>₹{prod.pieceRate}</Text>
               </View>
@@ -333,7 +361,7 @@ export const ArtisanHome: React.FC = () => {
           <TrendingUp size={22} color={theme.colors.sageGreenDark} />
         </View>
         <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
             <Text style={styles.impactFeatureTitle}>
               {language === 'hi' ? 'सामाजिक प्रभाव विश्लेषण देखें' : 'View Impact Analytics'}
             </Text>
@@ -413,15 +441,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     marginBottom: 6
   },
   kpiLabel: {
+    flex: 1,
+    minWidth: 0,
     fontSize: 11,
     fontWeight: '700',
     color: theme.colors.mutedGrey,
     textTransform: 'uppercase'
   },
   kpiIconBox: {
+    flexShrink: 0,
     width: 28,
     height: 28,
     borderRadius: 6,
@@ -459,9 +491,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 8
   },
   urgentBadge: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -481,7 +516,6 @@ const styles = StyleSheet.create({
   },
   urgentImageBanner: {
     width: '100%',
-    height: 135,
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: theme.colors.warmCreamAlt,
@@ -573,7 +607,6 @@ const styles = StyleSheet.create({
     gap: 12
   },
   showcaseCard: {
-    width: 175,
     backgroundColor: theme.colors.white,
     borderRadius: 14,
     overflow: 'hidden',
@@ -586,8 +619,7 @@ const styles = StyleSheet.create({
     elevation: 2
   },
   showcaseImage: {
-    width: '100%',
-    height: 115
+    width: '100%'
   },
   showcaseRateBadge: {
     position: 'absolute',
@@ -736,9 +768,10 @@ const styles = StyleSheet.create({
   },
   secBtn: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     backgroundColor: theme.colors.white,
     padding: 12,
     borderRadius: theme.radius.md,

@@ -6,12 +6,11 @@ import {
   Modal,
   TouchableOpacity,
   Image,
-  ScrollView,
-  Dimensions,
-  Platform
+  ScrollView
 } from 'react-native';
 import { theme } from '../theme';
 import { useApp } from '../context/AppContext';
+import { useResponsive } from '../utils/responsive';
 import { ProductVisualSpec, curatedProductVisuals } from '../utils/productImages';
 import {
   X,
@@ -23,8 +22,6 @@ import {
   CheckCircle2,
   Hammer
 } from 'lucide-react-native';
-
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface ProductDetailModalProps {
   visible: boolean;
@@ -38,6 +35,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onClose
 }) => {
   const { language, t } = useApp();
+  const {
+    isSmall,
+    modalMaxHeight,
+    modalHeroHeight,
+    sheetMaxWidth,
+    sheetBottomPadding,
+    horizontalPadding,
+  } = useResponsive();
 
   const currentProduct = product || curatedProductVisuals[0];
   const isHindi = language === 'hi';
@@ -59,13 +64,23 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           onPress={onClose}
         />
 
-        {/* Bottom Sheet Card with fixed height to guarantee ScrollView layout */}
-        <View style={styles.modalContainer}>
+        {/* Bottom Sheet Card sized dynamically for every iPhone & iPad */}
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              height: modalMaxHeight,
+              maxWidth: sheetMaxWidth,
+              width: '100%',
+              alignSelf: 'center',
+            },
+          ]}
+        >
           {/* Header Bar */}
-          <View style={styles.headerBar}>
+          <View style={[styles.headerBar, { paddingHorizontal: horizontalPadding }]}>
             <View style={styles.headerTitleBox}>
               <Sparkles size={16} color={theme.colors.dustyPinkDark} />
-              <Text style={styles.headerTitle}>
+              <Text style={styles.headerTitle} numberOfLines={1}>
                 {isHindi ? 'हस्तशिल्प उत्पाद विवरण' : 'Artisan Craft Specifications'}
               </Text>
             </View>
@@ -81,12 +96,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
           <ScrollView
             style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              {
+                paddingHorizontal: horizontalPadding,
+                paddingBottom: sheetBottomPadding + 8,
+              },
+            ]}
             showsVerticalScrollIndicator={true}
             bounces={true}
           >
             {/* Hero Image with Floating Overlays */}
-            <View style={styles.imageBox}>
+            <View style={[styles.imageBox, { height: modalHeroHeight }]}>
               <Image
                 source={currentProduct.image}
                 style={styles.productHeroImage}
@@ -119,37 +140,85 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </Text>
             </View>
 
-            {/* Quick Metrics Cards */}
-            <View style={styles.metricsRow}>
-              {/* Piece Rate */}
-              <View style={styles.metricCard}>
-                <View style={[styles.metricIconBox, { backgroundColor: theme.colors.sageGreenLight }]}>
-                  <BadgePercent size={18} color={theme.colors.sageGreenDark} />
-                </View>
-                <Text style={styles.metricLabel}>{t.pieceRate}</Text>
-                <Text style={[styles.metricValue, { color: theme.colors.sageGreenDark }]}>
-                  ₹{currentProduct.pieceRate}
-                </Text>
-              </View>
+            {/* Quick Metrics Cards — stacks Dimensions cleanly on small iPhones */}
+            {isSmall ? (
+              <View style={styles.metricsStack}>
+                <View style={styles.metricsRow}>
+                  <View style={styles.metricCard}>
+                    <View style={[styles.metricIconBox, { backgroundColor: theme.colors.sageGreenLight }]}>
+                      <BadgePercent size={18} color={theme.colors.sageGreenDark} />
+                    </View>
+                    <Text style={styles.metricLabel}>{t.pieceRate}</Text>
+                    <Text
+                      style={[styles.metricValue, { color: theme.colors.sageGreenDark }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      ₹{currentProduct.pieceRate}
+                    </Text>
+                  </View>
 
-              {/* Estimated Time */}
-              <View style={styles.metricCard}>
-                <View style={[styles.metricIconBox, { backgroundColor: theme.colors.dustyPinkLight }]}>
-                  <Clock size={18} color={theme.colors.dustyPinkDark} />
+                  <View style={styles.metricCard}>
+                    <View style={[styles.metricIconBox, { backgroundColor: theme.colors.dustyPinkLight }]}>
+                      <Clock size={18} color={theme.colors.dustyPinkDark} />
+                    </View>
+                    <Text style={styles.metricLabel}>{t.estTime}</Text>
+                    <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>
+                      {currentProduct.estimatedHours}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.metricLabel}>{t.estTime}</Text>
-                <Text style={styles.metricValue}>{currentProduct.estimatedHours}</Text>
-              </View>
 
-              {/* Dimensions */}
-              <View style={styles.metricCard}>
-                <View style={[styles.metricIconBox, { backgroundColor: theme.colors.softYellowLight }]}>
-                  <Ruler size={18} color={theme.colors.softYellowDark} />
+                <View style={[styles.metricCard, styles.metricCardWide]}>
+                  <View style={[styles.metricIconBox, { backgroundColor: theme.colors.softYellowLight, marginBottom: 0 }]}>
+                    <Ruler size={18} color={theme.colors.softYellowDark} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.metricLabel, { textAlign: 'left' }]}>{t.craftDimensions}</Text>
+                    <Text style={[styles.metricValue, { fontSize: 13, textAlign: 'left' }]}>
+                      {currentProduct.dimensions}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.metricLabel}>{t.craftDimensions}</Text>
-                <Text style={[styles.metricValue, { fontSize: 13 }]}>{currentProduct.dimensions}</Text>
               </View>
-            </View>
+            ) : (
+              <View style={[styles.metricsRow, { marginBottom: 16 }]}>
+                {/* Piece Rate */}
+                <View style={styles.metricCard}>
+                  <View style={[styles.metricIconBox, { backgroundColor: theme.colors.sageGreenLight }]}>
+                    <BadgePercent size={18} color={theme.colors.sageGreenDark} />
+                  </View>
+                  <Text style={styles.metricLabel}>{t.pieceRate}</Text>
+                  <Text
+                    style={[styles.metricValue, { color: theme.colors.sageGreenDark }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    ₹{currentProduct.pieceRate}
+                  </Text>
+                </View>
+
+                {/* Estimated Time */}
+                <View style={styles.metricCard}>
+                  <View style={[styles.metricIconBox, { backgroundColor: theme.colors.dustyPinkLight }]}>
+                    <Clock size={18} color={theme.colors.dustyPinkDark} />
+                  </View>
+                  <Text style={styles.metricLabel}>{t.estTime}</Text>
+                  <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {currentProduct.estimatedHours}
+                  </Text>
+                </View>
+
+                {/* Dimensions */}
+                <View style={styles.metricCard}>
+                  <View style={[styles.metricIconBox, { backgroundColor: theme.colors.softYellowLight }]}>
+                    <Ruler size={18} color={theme.colors.softYellowDark} />
+                  </View>
+                  <Text style={styles.metricLabel}>{t.craftDimensions}</Text>
+                  <Text style={[styles.metricValue, { fontSize: 12 }]}>{currentProduct.dimensions}</Text>
+                </View>
+              </View>
+            )}
 
             {/* Crafting Technique Guideline */}
             <View style={styles.cardSection}>
@@ -207,7 +276,6 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.warmCream,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    height: Math.min(SCREEN_HEIGHT * 0.88, 720),
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
@@ -219,23 +287,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    gap: 10,
     paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.lightBorder,
     backgroundColor: theme.colors.white
   },
   headerTitleBox: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8
   },
   headerTitle: {
+    flex: 1,
     fontSize: 15,
     fontWeight: '800',
     color: theme.colors.deepBrown
   },
   closeBtn: {
+    flexShrink: 0,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -247,12 +319,10 @@ const styles = StyleSheet.create({
     flex: 1
   },
   scrollContent: {
-    padding: 20,
-    paddingBottom: 40
+    paddingTop: 18
   },
   imageBox: {
     width: '100%',
-    height: 220,
     borderRadius: 18,
     overflow: 'hidden',
     backgroundColor: theme.colors.white,
@@ -321,10 +391,13 @@ const styles = StyleSheet.create({
     color: theme.colors.deepBrownLight,
     lineHeight: 20
   },
-  metricsRow: {
-    flexDirection: 'row',
+  metricsStack: {
     gap: 10,
     marginBottom: 16
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: 10
   },
   metricCard: {
     flex: 1,
@@ -334,6 +407,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.colors.lightBorder
+  },
+  metricCardWide: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12
   },
   metricIconBox: {
     width: 34,
@@ -371,6 +449,7 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   sectionHeading: {
+    flex: 1,
     fontSize: 14,
     fontWeight: '800',
     color: theme.colors.deepBrown
@@ -389,6 +468,7 @@ const styles = StyleSheet.create({
     gap: 8
   },
   materialText: {
+    flex: 1,
     fontSize: 13,
     color: theme.colors.deepBrown,
     fontWeight: '600'

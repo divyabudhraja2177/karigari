@@ -7,11 +7,14 @@ import {
   TouchableOpacity,
   Modal,
   TextInput,
-  Image
+  Image,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import { Order } from '../types';
 import {
   PackageCheck,
@@ -41,6 +44,15 @@ export const ArtisanOrders: React.FC = () => {
 
   const artisanId = currentUser.artisanId || 'art-1';
   const myOrders = orders.filter((o) => o.artisanId === artisanId);
+  const {
+    isCompact,
+    horizontalPadding,
+    contentMaxWidth,
+    sheetMaxWidth,
+    sheetBottomPadding,
+    modalMaxHeight,
+    bannerImageHeight,
+  } = useResponsive();
 
   const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'completed'>('all');
   const [activeModalOrder, setActiveModalOrder] = useState<Order | null>(null);
@@ -91,13 +103,28 @@ export const ArtisanOrders: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Title */}
       <Text style={styles.pageTitle}>{t.ordersTitle}</Text>
       <Text style={styles.pageSub}>{t.ordersSubtitle}</Text>
 
       {/* Filter Tabs */}
-      <View style={styles.tabRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.tabRow}
+      >
         <TouchableOpacity
           onPress={() => setFilterTab('all')}
           style={[styles.filterChip, filterTab === 'all' && styles.filterChipActive]}
@@ -124,7 +151,7 @@ export const ArtisanOrders: React.FC = () => {
             {t.statusCompleted} ({myOrders.filter((o) => o.status === 'completed').length})
           </Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
 
       {/* Order Cards List */}
       {filteredOrders.map((order) => {
@@ -171,7 +198,7 @@ export const ArtisanOrders: React.FC = () => {
             <TouchableOpacity
               activeOpacity={0.88}
               onPress={() => setSelectedProductSpec(getProductSpec(order.productId, order.productCategory))}
-              style={styles.orderImageFrame}
+              style={[styles.orderImageFrame, { height: bannerImageHeight }]}
             >
               <Image
                 source={getProductImage(order.productId, order.productCategory, order.proofUrl)}
@@ -260,6 +287,9 @@ export const ArtisanOrders: React.FC = () => {
                       styles.stateBtnText,
                       order.status === 'not_started' && styles.stateBtnTextActive
                     ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
                   >
                     {t.statusNotStarted}
                   </Text>
@@ -283,6 +313,9 @@ export const ArtisanOrders: React.FC = () => {
                       styles.stateBtnText,
                       order.status === 'in_progress' && { color: theme.colors.dustyPinkDark, fontWeight: '800' }
                     ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
                   >
                     {t.statusInProgress}
                   </Text>
@@ -306,6 +339,9 @@ export const ArtisanOrders: React.FC = () => {
                       styles.stateBtnText,
                       isCompleted && { color: theme.colors.sageGreenDark, fontWeight: '800' }
                     ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
                   >
                     {t.statusCompleted}
                   </Text>
@@ -314,14 +350,16 @@ export const ArtisanOrders: React.FC = () => {
             </View>
 
             {/* Action Row */}
-            <View style={styles.actionRow}>
+            <View style={[styles.actionRow, isCompact && styles.actionRowCompact]}>
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={() => setSelectedProductSpec(getProductSpec(order.productId, order.productCategory))}
                 style={styles.specBtn}
               >
                 <Sparkles size={14} color={theme.colors.dustyPinkDark} />
-                <Text style={styles.specBtnText}>{t.viewDetails}</Text>
+                <Text style={styles.specBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {t.viewDetails}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -330,7 +368,9 @@ export const ArtisanOrders: React.FC = () => {
                 style={styles.updateBtn}
               >
                 <PackageCheck size={16} color={theme.colors.deepBrownDark} />
-                <Text style={styles.updateBtnText}>{t.updateProgressBtn}</Text>
+                <Text style={styles.updateBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {t.updateProgressBtn}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -351,18 +391,34 @@ export const ArtisanOrders: React.FC = () => {
           visible={true}
           animationType="slide"
           transparent={true}
+          statusBarTranslucent={true}
           onRequestClose={() => setActiveModalOrder(null)}
         >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalOverlay}
+          >
+            <View
+              style={[
+                styles.modalContent,
+                {
+                  maxWidth: sheetMaxWidth,
+                  width: '100%',
+                  alignSelf: 'center',
+                  maxHeight: modalMaxHeight,
+                  paddingHorizontal: horizontalPadding,
+                  paddingBottom: sheetBottomPadding,
+                },
+              ]}
+            >
               <View style={styles.modalHeader}>
-                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Image
                     source={getProductImage(activeModalOrder.productId, activeModalOrder.productCategory)}
                     style={styles.modalProductThumb}
                     resizeMode="cover"
                   />
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.modalOrderNum}>{activeModalOrder.orderNumber}</Text>
                     <Text style={styles.modalProdTitle} numberOfLines={1}>
                       {language === 'hi' ? activeModalOrder.productHindiName : activeModalOrder.productName}
@@ -372,11 +428,16 @@ export const ArtisanOrders: React.FC = () => {
                     </Text>
                   </View>
                 </View>
-                <TouchableOpacity onPress={() => setActiveModalOrder(null)} style={{ padding: 4 }}>
+                <TouchableOpacity onPress={() => setActiveModalOrder(null)} style={{ padding: 4, flexShrink: 0 }}>
                   <X size={20} color={theme.colors.mutedGrey} />
                 </TouchableOpacity>
               </View>
 
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ gap: 12 }}
+              >
               {/* Stepper Count */}
               <Text style={styles.inputLabel}>{t.enterCompletedCount}</Text>
               <View style={styles.stepperRow}>
@@ -473,8 +534,9 @@ export const ArtisanOrders: React.FC = () => {
                   <Text style={styles.modalSaveText}>{t.save}</Text>
                 </TouchableOpacity>
               </View>
+              </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       )}
 
@@ -484,16 +546,31 @@ export const ArtisanOrders: React.FC = () => {
           visible={true}
           animationType="fade"
           transparent={true}
+          statusBarTranslucent={true}
           onRequestClose={() => setProblemOrder(null)}
         >
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
+            <View
+              style={[
+                styles.modalContent,
+                {
+                  maxWidth: sheetMaxWidth,
+                  width: '100%',
+                  alignSelf: 'center',
+                  maxHeight: modalMaxHeight,
+                  paddingHorizontal: horizontalPadding,
+                  paddingBottom: sheetBottomPadding,
+                },
+              ]}
+            >
               <View style={styles.modalHeader}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <AlertTriangle size={18} color="#B43828" />
-                  <Text style={styles.modalProdTitle}>{t.reportIssueBtn}</Text>
+                  <Text style={[styles.modalProdTitle, { flex: 1 }]} numberOfLines={1}>
+                    {t.reportIssueBtn}
+                  </Text>
                 </View>
-                <TouchableOpacity onPress={() => setProblemOrder(null)}>
+                <TouchableOpacity onPress={() => setProblemOrder(null)} style={{ flexShrink: 0, padding: 4 }}>
                   <X size={20} color={theme.colors.mutedGrey} />
                 </TouchableOpacity>
               </View>
@@ -708,11 +785,13 @@ const styles = StyleSheet.create({
   },
   stateBtn: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 3,
     paddingVertical: 7,
+    paddingHorizontal: 4,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.white,
     borderWidth: 1,
@@ -734,6 +813,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.sageGreenLight
   },
   stateBtnText: {
+    flexShrink: 1,
     fontSize: 10,
     fontWeight: '600',
     color: theme.colors.mutedGrey
@@ -747,13 +827,17 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 2
   },
+  actionRowCompact: {
+    flexWrap: 'wrap'
+  },
   specBtn: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
     backgroundColor: theme.colors.white,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: theme.radius.sm,
     borderWidth: 1.5,
@@ -766,11 +850,13 @@ const styles = StyleSheet.create({
   },
   updateBtn: {
     flex: 1,
+    minWidth: 120,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     backgroundColor: theme.colors.dustyPink,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     borderRadius: theme.radius.sm
   },
@@ -797,9 +883,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.white,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
-    padding: 20,
-    paddingBottom: 36,
-    gap: 12
+    paddingTop: 20,
+    gap: 12,
+    overflow: 'hidden'
   },
   modalHeader: {
     flexDirection: 'row',
@@ -844,8 +930,9 @@ const styles = StyleSheet.create({
   },
   qtyInput: {
     flex: 1,
+    minWidth: 52,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     borderRadius: theme.radius.sm,
     borderWidth: 1.5,
     borderColor: theme.colors.dustyPink,
@@ -953,7 +1040,6 @@ const styles = StyleSheet.create({
   },
   orderImageFrame: {
     width: '100%',
-    height: 145,
     borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: theme.colors.warmCreamAlt,

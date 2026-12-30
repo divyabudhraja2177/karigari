@@ -9,11 +9,19 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import { Survey } from '../types';
 import { ClipboardCheck, CheckCircle2, Star, X } from 'lucide-react-native';
 
 export const ArtisanSurveys: React.FC = () => {
   const { currentUser, surveys, surveyResponses, submitSurveyAnswers, t, language } = useApp();
+  const {
+    horizontalPadding,
+    contentMaxWidth,
+    sheetMaxWidth,
+    sheetBottomPadding,
+    modalMaxHeight,
+  } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
   const [activeSurvey, setActiveSurvey] = useState<Survey | null>(null);
@@ -35,7 +43,18 @@ export const ArtisanSurveys: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Title */}
       <Text style={styles.pageTitle}>{t.surveysTitle}</Text>
       <Text style={styles.pageSub}>{t.surveysSubtitle}</Text>
@@ -101,20 +120,37 @@ export const ArtisanSurveys: React.FC = () => {
           visible={true}
           animationType="slide"
           transparent={true}
+          statusBarTranslucent={true}
           onRequestClose={() => setActiveSurvey(null)}
         >
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
+            <View
+              style={[
+                styles.modalContent,
+                {
+                  maxWidth: sheetMaxWidth,
+                  width: '100%',
+                  alignSelf: 'center',
+                  maxHeight: modalMaxHeight,
+                  paddingHorizontal: horizontalPadding,
+                  paddingBottom: sheetBottomPadding,
+                },
+              ]}
+            >
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>
+                <Text style={styles.modalTitle} numberOfLines={2}>
                   {language === 'hi' ? activeSurvey.hindiTitle : activeSurvey.title}
                 </Text>
-                <TouchableOpacity onPress={() => setActiveSurvey(null)}>
+                <TouchableOpacity onPress={() => setActiveSurvey(null)} style={{ flexShrink: 0, padding: 4 }}>
                   <X size={20} color={theme.colors.mutedGrey} />
                 </TouchableOpacity>
               </View>
 
-              <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 14 }}>
+              <ScrollView
+                style={styles.surveyScroll}
+                contentContainerStyle={{ gap: 14, paddingBottom: 4 }}
+                showsVerticalScrollIndicator={false}
+              >
                 {activeSurvey.questions.map((q, idx) => (
                   <View key={q.id} style={styles.qBox}>
                     <Text style={styles.qText}>
@@ -312,14 +348,18 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.white,
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
-    padding: 20,
-    paddingBottom: 32,
-    gap: 12
+    paddingTop: 20,
+    gap: 12,
+    overflow: 'hidden'
+  },
+  surveyScroll: {
+    flexShrink: 1
   },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.lightBorder,
     paddingBottom: 10

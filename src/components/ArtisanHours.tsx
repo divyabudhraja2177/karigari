@@ -9,10 +9,12 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import { Clock, CheckCircle2 } from 'lucide-react-native';
 
 export const ArtisanHours: React.FC = () => {
   const { currentUser, workingHours, logWorkingHours, orders, t, language } = useApp();
+  const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
   const myHours = workingHours.filter((h) => h.artisanId === artisanId);
@@ -42,7 +44,19 @@ export const ArtisanHours: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* Title */}
       <Text style={styles.pageTitle}>{t.workingHoursTitle}</Text>
       <Text style={styles.pageSub}>{t.workingHoursSubtitle}</Text>
@@ -78,8 +92,12 @@ export const ArtisanHours: React.FC = () => {
               <Text
                 style={[
                   styles.durationText,
+                  isCompact && { fontSize: 11 },
                   selectedDuration === hrs && styles.durationTextSelected
                 ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {hrs} {language === 'hi' ? 'घंटे' : 'hrs'}
               </Text>
@@ -217,11 +235,13 @@ const styles = StyleSheet.create({
   },
   durationRow: {
     flexDirection: 'row',
-    gap: 8
+    gap: 6
   },
   durationChip: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 10,
+    paddingHorizontal: 4,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.warmCream,
     alignItems: 'center',

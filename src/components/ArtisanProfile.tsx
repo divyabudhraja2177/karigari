@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import {
   MapPin,
   Sparkles,
@@ -24,6 +25,7 @@ import {
 
 export const ArtisanProfile: React.FC = () => {
   const { currentUser, artisans, language, setLanguage, t, setHasPassedWelcome, setCurrentTab } = useApp();
+  const { horizontalPadding, contentMaxWidth } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
   const profile = artisans.find((a) => a.id === artisanId) || artisans[0];
@@ -33,7 +35,18 @@ export const ArtisanProfile: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Header Profile Card */}
       <View style={styles.profileCard}>
         <Image
@@ -78,13 +91,13 @@ export const ArtisanProfile: React.FC = () => {
       <View style={[styles.card, styles.statsRow]}>
         <View style={styles.statCol}>
           <Text style={styles.statLabel}>{t.totalCrafted}</Text>
-          <Text style={styles.statValue}>
+          <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {profile.totalCompletedOrders} {language === 'hi' ? 'ऑर्डर' : 'batches'}
           </Text>
         </View>
         <View style={[styles.statCol, { borderLeftWidth: 1, borderLeftColor: theme.colors.lightBorder, paddingLeft: 16 }]}>
           <Text style={styles.statLabel}>{t.hoursContributed}</Text>
-          <Text style={[styles.statValue, { color: theme.colors.sageGreenDark }]}>
+          <Text style={[styles.statValue, { color: theme.colors.sageGreenDark }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             {profile.recordedHours} {language === 'hi' ? 'घंटे' : 'hrs'}
           </Text>
         </View>
@@ -103,7 +116,9 @@ export const ArtisanProfile: React.FC = () => {
         </Text>
         <TouchableOpacity activeOpacity={0.8} onPress={handleCall} style={styles.callBtn}>
           <Phone size={15} color={theme.colors.sageGreenDark} />
-          <Text style={styles.callBtnText}>{t.callCoordinator} (98200 11223)</Text>
+          <Text style={styles.callBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {t.callCoordinator} (98200 11223)
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -129,9 +144,9 @@ export const ArtisanProfile: React.FC = () => {
 
       {/* Language Toggle */}
       <View style={[styles.card, styles.langRow]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Globe size={18} color={theme.colors.dustyPinkDark} />
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.langTitle}>
               {language === 'hi' ? 'भाषा (Language)' : 'App Language'}
             </Text>
@@ -340,7 +355,8 @@ const styles = StyleSheet.create({
   langRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    gap: 10
   },
   langTitle: {
     fontSize: 13,
@@ -352,6 +368,7 @@ const styles = StyleSheet.create({
     color: theme.colors.mutedGrey
   },
   langSwitchBtn: {
+    flexShrink: 0,
     backgroundColor: theme.colors.warmCream,
     paddingHorizontal: 12,
     paddingVertical: 6,

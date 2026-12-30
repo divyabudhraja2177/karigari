@@ -9,10 +9,13 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import { Layers, Send, CheckCircle2, Clock } from 'lucide-react-native';
 
 export const ArtisanMaterials: React.FC = () => {
   const { currentUser, materials, materialRequests, createMaterialRequest, t, language } = useApp();
+  const { horizontalPadding, contentMaxWidth, contentWidth, isCompact } = useResponsive();
+  const matCardWidth = Math.floor((contentWidth - 10) / 2);
 
   const artisanId = currentUser.artisanId || 'art-1';
   const myRequests = materialRequests.filter((r) => r.artisanId === artisanId);
@@ -28,7 +31,19 @@ export const ArtisanMaterials: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* Title */}
       <Text style={styles.pageTitle}>{t.materialsTitle}</Text>
       <Text style={styles.pageSub}>{t.materialsSubtitle}</Text>
@@ -37,7 +52,7 @@ export const ArtisanMaterials: React.FC = () => {
       <Text style={styles.sectionHeading}>{t.assignedMaterials}</Text>
       <View style={styles.matGrid}>
         {materials.map((mat) => (
-          <View key={mat.id} style={styles.matCard}>
+          <View key={mat.id} style={[styles.matCard, { width: matCardWidth }]}>
             <View style={styles.catBadge}>
               <Text style={styles.catBadgeText}>{mat.category}</Text>
             </View>
@@ -96,6 +111,7 @@ export const ArtisanMaterials: React.FC = () => {
               onPress={() => setRequestedQty(qty)}
               style={[
                 styles.qtyChip,
+                isCompact && { paddingHorizontal: 10 },
                 requestedQty === qty && styles.qtyChipActive
               ]}
             >
@@ -199,7 +215,6 @@ const styles = StyleSheet.create({
     gap: 10
   },
   matCard: {
-    width: '48%',
     backgroundColor: theme.colors.white,
     padding: 12,
     borderRadius: theme.radius.md,
@@ -312,6 +327,7 @@ const styles = StyleSheet.create({
   },
   qtyInput: {
     flex: 1,
+    minWidth: 54,
     padding: 8,
     borderRadius: theme.radius.sm,
     borderWidth: 1,

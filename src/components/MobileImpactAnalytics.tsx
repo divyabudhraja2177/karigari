@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
+import { useResponsive } from '../utils/responsive';
 import {
   TrendingUp,
   ShieldCheck,
@@ -30,6 +31,7 @@ export const MobileImpactAnalytics: React.FC = () => {
   } = useApp();
 
   const [selectedCohort, setSelectedCohort] = useState<'6m' | '12m'>('6m');
+  const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
 
   const filteredArtisans = artisans.filter((a) => {
     if (ngoFilter !== 'all' && a.ngoPartner !== ngoFilter) return false;
@@ -68,10 +70,21 @@ export const MobileImpactAnalytics: React.FC = () => {
   const maxVal = Math.max(...filteredArtisans.map((a) => Math.max(a.baselineMonthlyIncome, a.currentMonthlyIncome)), 15000);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingHorizontal: horizontalPadding,
+          maxWidth: contentMaxWidth,
+          width: '100%',
+          alignSelf: 'center',
+        },
+      ]}
+    >
       {/* Title & Export */}
       <View style={styles.titleRow}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <View style={styles.tagBadge}>
             <ShieldCheck size={11} color={theme.colors.sageGreenDark} />
             <Text style={styles.tagBadgeText}>
@@ -180,7 +193,9 @@ export const MobileImpactAnalytics: React.FC = () => {
             <Text style={styles.boxLabel}>
               {language === 'hi' ? 'पहले (Baseline)' : 'Before Karigari'}
             </Text>
-            <Text style={styles.beforeAmount}>₹{avgBaseline.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.beforeAmount, isCompact && { fontSize: 16 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              ₹{avgBaseline.toLocaleString('en-IN')}
+            </Text>
             <Text style={styles.boxSub}>
               {language === 'hi' ? 'असंगठित मजदूरी' : 'Informal labor'}
             </Text>
@@ -190,7 +205,9 @@ export const MobileImpactAnalytics: React.FC = () => {
             <Text style={styles.boxLabelAfter}>
               {language === 'hi' ? 'अब (Current Verified)' : 'Current Karigari'}
             </Text>
-            <Text style={styles.afterAmount}>₹{avgCurrent.toLocaleString('en-IN')}</Text>
+            <Text style={[styles.afterAmount, isCompact && { fontSize: 16 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              ₹{avgCurrent.toLocaleString('en-IN')}
+            </Text>
             <Text style={styles.boxSubAfter}>+₹{absGain.toLocaleString('en-IN')}/mo</Text>
           </View>
         </View>
@@ -291,20 +308,20 @@ export const MobileImpactAnalytics: React.FC = () => {
           return (
             <View key={art.id} style={styles.artisanRowCard}>
               <Image source={{ uri: art.photoUrl }} style={styles.artisanImg} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.artisanName}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.artisanName} numberOfLines={1}>
                   {language === 'hi' ? art.hindiName : art.name}
                 </Text>
-                <Text style={styles.artisanSub}>
+                <Text style={styles.artisanSub} numberOfLines={1}>
                   {art.city} • {art.ngoPartner}
                 </Text>
               </View>
 
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.artisanIncome}>
+              <View style={{ alignItems: 'flex-end', flexShrink: 0, maxWidth: '46%' }}>
+                <Text style={styles.artisanIncome} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                   ₹{art.currentMonthlyIncome.toLocaleString('en-IN')}
                 </Text>
-                <Text style={styles.artisanGain}>
+                <Text style={styles.artisanGain} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                   +{pct}% (was ₹{art.baselineMonthlyIncome.toLocaleString('en-IN')})
                 </Text>
               </View>
@@ -398,6 +415,7 @@ const styles = StyleSheet.create({
   },
   filterPills: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6
   },
   pill: {
@@ -431,9 +449,12 @@ const styles = StyleSheet.create({
   heroHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8
   },
   heroLabel: {
+    flexShrink: 1,
     fontSize: 11,
     fontWeight: '800',
     color: theme.colors.mutedGrey,
@@ -548,6 +569,7 @@ const styles = StyleSheet.create({
   metricValRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
+    flexWrap: 'wrap',
     gap: 4
   },
   metricVal: {
