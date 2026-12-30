@@ -78,28 +78,50 @@ export const ArtisanOrders: React.FC = () => {
   };
 
   const handlePickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 0.7
-    });
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        showToast(
+          language === 'hi'
+            ? 'फोटो चुनने के लिए गैलरी की अनुमति दें'
+            : 'Please allow photo library access to attach proof',
+          'error'
+        );
+        return;
+      }
 
-    if (!result.canceled && result.assets[0]) {
-      setProofUri(result.assets[0].uri);
-      showToast(language === 'hi' ? 'फोटो संलग्न की गई' : 'Photo proof attached', 'success');
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.7,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setProofUri(result.assets[0].uri);
+        showToast(language === 'hi' ? 'फोटो संलग्न की गई' : 'Photo proof attached', 'success');
+      }
+    } catch {
+      showToast(
+        language === 'hi' ? 'फोटो चुनने में समस्या आई' : 'Could not open photo library',
+        'error'
+      );
     }
   };
 
   const handleSaveProgress = () => {
     if (!activeModalOrder) return;
-    updateOrderProgress(activeModalOrder.id, completedQty, proofNotes, proofUri || undefined);
-    setActiveModalOrder(null);
+    const saved = updateOrderProgress(activeModalOrder.id, completedQty, proofNotes, proofUri || undefined);
+    if (saved) setActiveModalOrder(null);
   };
 
   const handleReportProblem = () => {
     if (!problemOrder) return;
-    createMaterialRequest(selectedMaterialId, 10, `Missing supplies reported for ${problemOrder.orderNumber}`);
-    setProblemOrder(null);
+    const ok = createMaterialRequest(
+      selectedMaterialId,
+      10,
+      `Missing supplies reported for ${problemOrder.orderNumber}`
+    );
+    if (ok) setProblemOrder(null);
   };
 
   return (
@@ -154,6 +176,19 @@ export const ArtisanOrders: React.FC = () => {
       </ScrollView>
 
       {/* Order Cards List */}
+      {filteredOrders.length === 0 && (
+        <View style={styles.emptyCard}>
+          <PackageCheck size={28} color={theme.colors.mutedGrey} />
+          <Text style={styles.emptyTitle}>
+            {language === 'hi' ? 'इस श्रेणी में कोई ऑर्डर नहीं है' : 'No orders in this filter'}
+          </Text>
+          <Text style={styles.emptySub}>
+            {language === 'hi'
+              ? 'अन्य ऑर्डर देखने के लिए फ़िल्टर बदलें।'
+              : 'Try switching the filter tab above to see all orders.'}
+          </Text>
+        </View>
+      )}
       {filteredOrders.map((order) => {
         const isCompleted = order.status === 'completed';
         const percentage = Math.round((order.completedQty / order.assignedQty) * 100);
@@ -1109,5 +1144,25 @@ const styles = StyleSheet.create({
     color: theme.colors.sageGreenDark,
     fontWeight: '800',
     marginTop: 2
+  },
+  emptyCard: {
+    backgroundColor: theme.colors.white,
+    padding: 28,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.lightBorder,
+    alignItems: 'center',
+    gap: 6
+  },
+  emptyTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: theme.colors.deepBrown,
+    textAlign: 'center'
+  },
+  emptySub: {
+    fontSize: 12,
+    color: theme.colors.mutedGrey,
+    textAlign: 'center'
   }
 });

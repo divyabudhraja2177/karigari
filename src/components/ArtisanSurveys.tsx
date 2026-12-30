@@ -11,7 +11,7 @@ import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
 import { Survey } from '../types';
-import { ClipboardCheck, CheckCircle2, Star, X } from 'lucide-react-native';
+import { CheckCircle2, Star, X } from 'lucide-react-native';
 
 export const ArtisanSurveys: React.FC = () => {
   const { currentUser, surveys, surveyResponses, submitSurveyAnswers, t, language } = useApp();
@@ -38,8 +38,8 @@ export const ArtisanSurveys: React.FC = () => {
 
   const handleSubmit = () => {
     if (!activeSurvey) return;
-    submitSurveyAnswers(activeSurvey.id, answers);
-    setActiveSurvey(null);
+    const ok = submitSurveyAnswers(activeSurvey.id, answers);
+    if (ok) setActiveSurvey(null);
   };
 
   return (

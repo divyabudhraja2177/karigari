@@ -10,22 +10,37 @@ import {
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
-import { CheckCircle2, Clock, ShieldCheck } from 'lucide-react-native';
+import { shareEarningsStatement } from '../utils/export';
+import { CheckCircle2 } from 'lucide-react-native';
 import { getProductImage } from '../utils/productImages';
 
 export const ArtisanEarnings: React.FC = () => {
-  const { currentUser, earnings, orders, t, language, showToast } = useApp();
+  const { currentUser, artisans, earnings, orders, t, language, showToast } = useApp();
   const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
+  const artisanProfile = artisans.find((a) => a.id === artisanId);
   const myEarnings = earnings.filter((e) => e.artisanId === artisanId);
 
   const totalMonthEarnings = myEarnings.reduce((sum, e) => sum + e.amount, 0);
   const totalPaid = myEarnings.filter((e) => e.status === 'paid').reduce((sum, e) => sum + e.amount, 0);
   const totalPending = myEarnings.filter((e) => e.status !== 'paid').reduce((sum, e) => sum + e.amount, 0);
 
-  const handleDownload = () => {
-    showToast(language === 'hi' ? 'कमाई रसीद तैयार है' : 'Earnings statement exported', 'success');
+  const handleDownload = async () => {
+    const result = await shareEarningsStatement({
+      artisanName: language === 'hi' ? (artisanProfile?.hindiName || currentUser.name) : currentUser.name,
+      artisanCode: artisanProfile?.artisanCode,
+      earnings: myEarnings,
+      language,
+    });
+    if (result.error) {
+      showToast(
+        language === 'hi' ? 'कमाई विवरण साझा नहीं हो सका' : 'Could not share earnings statement',
+        'error'
+      );
+    } else if (result.shared) {
+      showToast(language === 'hi' ? 'कमाई विवरण साझा किया गया' : 'Earnings statement shared', 'success');
+    }
   };
 
   return (
@@ -85,7 +100,7 @@ export const ArtisanEarnings: React.FC = () => {
         {/* Export Statement Button */}
         <TouchableOpacity onPress={handleDownload} style={styles.downloadBtn}>
           <Text style={styles.downloadBtnText}>
-            {language === 'hi' ? 'मासिक रसीद डाउनलोड करें (Statement)' : 'Download Earnings Statement'}
+            {language === 'hi' ? 'मासिक रसीद साझा करें (Statement)' : 'Share Earnings Statement'}
           </Text>
         </TouchableOpacity>
       </View>

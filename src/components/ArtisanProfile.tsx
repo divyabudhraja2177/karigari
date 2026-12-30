@@ -5,12 +5,13 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Image,
-  Linking
+  Linking,
+  Alert
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
+import { SafeAvatar } from './SafeAvatar';
 import {
   MapPin,
   Sparkles,
@@ -20,18 +21,72 @@ import {
   Globe,
   TrendingUp,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  Users,
+  RotateCcw
 } from 'lucide-react-native';
 
 export const ArtisanProfile: React.FC = () => {
-  const { currentUser, artisans, language, setLanguage, t, setHasPassedWelcome, setCurrentTab } = useApp();
+  const {
+    currentUser,
+    setCurrentUser,
+    availableUsers,
+    artisans,
+    language,
+    setLanguage,
+    t,
+    setHasPassedWelcome,
+    setCurrentTab,
+    resetAppData,
+    showToast,
+  } = useApp();
   const { horizontalPadding, contentMaxWidth } = useResponsive();
 
   const artisanId = currentUser.artisanId || 'art-1';
   const profile = artisans.find((a) => a.id === artisanId) || artisans[0];
+  const artisanUsers = availableUsers.filter((u) => u.role === 'artisan');
 
-  const handleCall = () => {
-    Linking.openURL('tel:9820011223');
+  const handleCall = async () => {
+    const phoneUrl = 'tel:9820011223';
+    try {
+      const supported = await Linking.canOpenURL(phoneUrl);
+      if (!supported) {
+        showToast(
+          language === 'hi'
+            ? 'इस डिवाइस पर कॉल उपलब्ध नहीं है (98200 11223)'
+            : 'Phone calls are not supported on this device (98200 11223)',
+          'info'
+        );
+        return;
+      }
+      await Linking.openURL(phoneUrl);
+    } catch {
+      showToast(
+        language === 'hi'
+          ? 'कॉल शुरू नहीं हो सकी। कृपया 98200 11223 पर कॉल करें।'
+          : 'Could not open dialer. Call 98200 11223.',
+        'error'
+      );
+    }
+  };
+
+  const handleConfirmReset = () => {
+    Alert.alert(
+      language === 'hi' ? 'सहेजा गया डेटा रीसेट करें?' : 'Reset Saved Data?',
+      language === 'hi'
+        ? 'यह इस डिवाइस पर सहेजे गए सभी ऑर्डर, समय, कमाई और सर्वेक्षण बदलावों को प्रारंभिक स्थिति में लौटा देगा।'
+        : 'This will restore all orders, logged hours, earnings, requests, and surveys on this device to their initial state.',
+      [
+        { text: t.cancel, style: 'cancel' },
+        {
+          text: language === 'hi' ? 'रीसेट करें' : 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            resetAppData();
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -49,9 +104,12 @@ export const ArtisanProfile: React.FC = () => {
     >
       {/* Header Profile Card */}
       <View style={styles.profileCard}>
-        <Image
-          source={{ uri: profile.photoUrl || currentUser.avatarUrl }}
-          style={styles.avatar}
+        <SafeAvatar
+          uri={profile.photoUrl || currentUser.avatarUrl}
+          name={profile.name}
+          size={80}
+          borderWidth={3}
+          style={styles.avatarWrap}
         />
         <View style={styles.codeTag}>
           <Text style={styles.codeTagText}>{profile.artisanCode}</Text>
@@ -165,14 +223,75 @@ export const ArtisanProfile: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Logout / Switch */}
+      {/* Artisan Profile Switcher */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Users size={18} color={theme.colors.dustyPinkDark} />
+          <Text style={styles.cardTitle}>
+            {language === 'hi' ? 'कारीगर प्रोफ़ाइल बदलें' : 'Switch Artisan Profile'}
+          </Text>
+        </View>
+        <View style={styles.switchList}>
+          {artisanUsers.map((usr) => {
+            const isSelected = usr.id === currentUser.id;
+            return (
+              <TouchableOpacity
+                key={usr.id}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setCurrentUser(usr);
+                  showToast(
+                    language === 'hi'
+                      ? `${usr.hindiName} की प्रोफ़ाइल सक्रिय हुई`
+                      : `Switched to ${usr.name}`,
+                    'success'
+                  );
+                }}
+                style={[styles.switchItem, isSelected && styles.switchItemActive]}
+              >
+                <SafeAvatar uri={usr.avatarUrl} name={usr.name} size={34} borderWidth={1.5} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.switchName} numberOfLines={1}>
+                    {language === 'hi' ? usr.hindiName : usr.name}
+                  </Text>
+                  <Text style={styles.switchPhone} numberOfLines={1}>
+                    {usr.phone}
+                  </Text>
+                </View>
+                {isSelected && (
+                  <View style={styles.activeBadge}>
+                    <Text style={styles.activeBadgeText}>
+                      {language === 'hi' ? 'सक्रिय' : 'Active'}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Return to Welcome / Reset Data */}
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => setHasPassedWelcome(false)}
+        style={styles.welcomeBtn}
+      >
+        <LogOut size={16} color={theme.colors.deepBrown} />
+        <Text style={styles.welcomeBtnText}>
+          {language === 'hi' ? 'स्वागत स्क्रीन पर लौटें' : 'Return to Welcome Screen'}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={handleConfirmReset}
         style={styles.logoutBtn}
       >
-        <LogOut size={16} color={theme.colors.danger} />
-        <Text style={styles.logoutText}>{t.logoutBtn}</Text>
+        <RotateCcw size={16} color={theme.colors.danger} />
+        <Text style={styles.logoutText}>
+          {language === 'hi' ? 'सहेजा गया डेटा रीसेट करें' : 'Reset Local Data'}
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -196,12 +315,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.lightBorder,
     alignItems: 'center'
   },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    borderWidth: 3,
-    borderColor: theme.colors.dustyPink,
+  avatarWrap: {
     marginBottom: 10
   },
   codeTag: {
@@ -378,6 +492,59 @@ const styles = StyleSheet.create({
   },
   langSwitchText: {
     fontSize: 12,
+    fontWeight: '700',
+    color: theme.colors.deepBrown
+  },
+  switchList: {
+    gap: 8
+  },
+  switchItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 10,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.warmCream,
+    borderWidth: 1,
+    borderColor: theme.colors.lightBorder
+  },
+  switchItemActive: {
+    backgroundColor: theme.colors.sageGreenLight,
+    borderColor: theme.colors.sageGreenDark
+  },
+  switchName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: theme.colors.deepBrown
+  },
+  switchPhone: {
+    fontSize: 11,
+    color: theme.colors.mutedGrey
+  },
+  activeBadge: {
+    backgroundColor: theme.colors.sageGreenDark,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: theme.radius.full
+  },
+  activeBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FFFFFF'
+  },
+  welcomeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: theme.colors.white,
+    paddingVertical: 14,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.lightBorder
+  },
+  welcomeBtnText: {
+    fontSize: 13,
     fontWeight: '700',
     color: theme.colors.deepBrown
   },

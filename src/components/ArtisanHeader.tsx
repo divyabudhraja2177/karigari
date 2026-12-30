@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
 import { Globe, Sparkles } from 'lucide-react-native';
 import { BrandLogo } from './BrandLogo';
+import { SafeAvatar } from './SafeAvatar';
 
 export const ArtisanHeader: React.FC = () => {
   const { currentUser, language, setLanguage, artisans } = useApp();
@@ -26,12 +27,10 @@ export const ArtisanHeader: React.FC = () => {
               { width: logoSize, height: logoSize, borderRadius: logoSize / 2 },
             ]}
           />
-          <Image
-            source={{ uri: currentUser.avatarUrl || artisanProfile.photoUrl }}
-            style={[
-              styles.avatar,
-              { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 },
-            ]}
+          <SafeAvatar
+            uri={currentUser.avatarUrl || artisanProfile.photoUrl}
+            name={currentUser.name}
+            size={avatarSize}
           />
           <View style={styles.nameBlock}>
             <View style={styles.ngoBadge}>
@@ -96,11 +95,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  avatar: {
-    flexShrink: 0,
-    borderWidth: 2,
-    borderColor: theme.colors.dustyPink
   },
   ngoBadge: {
     flexDirection: 'row',

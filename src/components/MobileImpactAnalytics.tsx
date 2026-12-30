@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Image
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
+import { shareImpactCsv } from '../utils/export';
+import { SafeAvatar } from './SafeAvatar';
 import {
-  TrendingUp,
   ShieldCheck,
   Download,
   Filter,
-  Users
 } from 'lucide-react-native';
 
 export const MobileImpactAnalytics: React.FC = () => {
@@ -25,12 +24,10 @@ export const MobileImpactAnalytics: React.FC = () => {
     setNgoFilter,
     cityFilter,
     setCityFilter,
-    t,
     language,
     showToast
   } = useApp();
 
-  const [selectedCohort, setSelectedCohort] = useState<'6m' | '12m'>('6m');
   const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
 
   const filteredArtisans = artisans.filter((a) => {
@@ -58,13 +55,32 @@ export const MobileImpactAnalytics: React.FC = () => {
   ).length;
   const autonomyRate = cohortSizeN > 0 ? Math.round((independentCount / cohortSizeN) * 100) : 0;
 
-  const handleExport = () => {
-    showToast(
-      language === 'hi'
-        ? 'सामाजिक प्रभाव रिपोर्ट (CSV) डाउनलोड हो गई'
-        : 'Impact report CSV exported successfully',
-      'success'
-    );
+  const handleExport = async () => {
+    if (filteredArtisans.length === 0) {
+      showToast(
+        language === 'hi' ? 'निर्यात करने के लिए कोई डेटा नहीं है' : 'No cohort records to export',
+        'error'
+      );
+      return;
+    }
+    const result = await shareImpactCsv({
+      artisans: filteredArtisans,
+      cityFilter,
+      ngoFilter,
+    });
+    if (result.error) {
+      showToast(
+        language === 'hi' ? 'CSV निर्यात नहीं हो सका' : 'Could not export CSV report',
+        'error'
+      );
+    } else if (result.shared) {
+      showToast(
+        language === 'hi'
+          ? 'सामाजिक प्रभाव रिपोर्ट (CSV) साझा की गई'
+          : 'Impact report CSV shared',
+        'success'
+      );
+    }
   };
 
   const maxVal = Math.max(...filteredArtisans.map((a) => Math.max(a.baselineMonthlyIncome, a.currentMonthlyIncome)), 15000);
@@ -307,7 +323,7 @@ export const MobileImpactAnalytics: React.FC = () => {
 
           return (
             <View key={art.id} style={styles.artisanRowCard}>
-              <Image source={{ uri: art.photoUrl }} style={styles.artisanImg} />
+              <SafeAvatar uri={art.photoUrl} name={art.name} size={36} borderWidth={1.5} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.artisanName} numberOfLines={1}>
                   {language === 'hi' ? art.hindiName : art.name}
@@ -660,13 +676,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.lightBorder,
     gap: 10
-  },
-  artisanImg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: theme.colors.dustyPink
   },
   artisanName: {
     fontSize: 13,

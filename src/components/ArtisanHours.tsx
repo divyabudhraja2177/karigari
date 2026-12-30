@@ -28,7 +28,7 @@ export const ArtisanHours: React.FC = () => {
 
   const handleSubmit = () => {
     const selectedOrder = myOrders.find((o) => o.id === selectedOrderId);
-    logWorkingHours({
+    const result = logWorkingHours({
       artisanId,
       artisanName: currentUser.name,
       date: new Date().toISOString().split('T')[0],
@@ -38,9 +38,9 @@ export const ArtisanHours: React.FC = () => {
       breakMinutes: 30,
       orderId: selectedOrder?.id,
       orderNumber: selectedOrder?.orderNumber,
-      notes
+      notes: notes.trim() || undefined,
     });
-    setNotes('');
+    if (result.success) setNotes('');
   };
 
   return (
@@ -108,7 +108,7 @@ export const ArtisanHours: React.FC = () => {
         {/* Select Order */}
         <Text style={styles.fieldLabel}>{t.selectOrderLabel}</Text>
         <View style={styles.orderOptions}>
-          {myOrders.slice(0, 3).map((ord) => (
+          {myOrders.map((ord) => (
             <TouchableOpacity
               key={ord.id}
               activeOpacity={0.7}
@@ -158,9 +158,36 @@ export const ArtisanHours: React.FC = () => {
                 {entry.orderNumber ? `Batch: ${entry.orderNumber}` : 'General Handicraft Work'}
               </Text>
             </View>
-            <View style={styles.approvedPill}>
-              <CheckCircle2 size={12} color={theme.colors.sageGreenDark} />
-              <Text style={styles.approvedPillText}>{t.statusApproved}</Text>
+            <View
+              style={[
+                styles.approvedPill,
+                entry.status === 'submitted' && styles.submittedPill,
+                entry.status === 'rejected' && styles.rejectedPill,
+              ]}
+            >
+              <CheckCircle2
+                size={12}
+                color={
+                  entry.status === 'approved'
+                    ? theme.colors.sageGreenDark
+                    : entry.status === 'rejected'
+                    ? theme.colors.danger
+                    : theme.colors.dustyPinkDark
+                }
+              />
+              <Text
+                style={[
+                  styles.approvedPillText,
+                  entry.status === 'submitted' && { color: theme.colors.dustyPinkDark },
+                  entry.status === 'rejected' && { color: theme.colors.danger },
+                ]}
+              >
+                {entry.status === 'approved'
+                  ? t.statusApproved
+                  : entry.status === 'rejected'
+                  ? (language === 'hi' ? 'अस्वीकृत' : 'Rejected')
+                  : (language === 'hi' ? 'समीक्षाधीन' : 'Submitted')}
+              </Text>
             </View>
           </View>
         ))}
@@ -337,6 +364,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: theme.radius.full
+  },
+  submittedPill: {
+    backgroundColor: theme.colors.dustyPinkLight
+  },
+  rejectedPill: {
+    backgroundColor: theme.colors.dangerLight
   },
   approvedPillText: {
     fontSize: 10,

@@ -35,7 +35,6 @@ export const ArtisanHome: React.FC = () => {
   const {
     currentUser,
     orders,
-    workingHours,
     earnings,
     t,
     language,
@@ -46,17 +45,19 @@ export const ArtisanHome: React.FC = () => {
   const artisanId = currentUser.artisanId || 'art-1';
   const myOrders = orders.filter((o) => o.artisanId === artisanId);
   const activeOrders = myOrders.filter((o) => o.status === 'in_progress' || o.status === 'not_started');
-  const completedOrders = myOrders.filter((o) => o.status === 'completed');
 
   const myEarnings = earnings.filter((e) => e.artisanId === artisanId);
   const totalEarnedThisMonth = myEarnings.reduce((sum, e) => sum + e.amount, 0);
 
-  const urgentOrder = activeOrders.sort(
+  const urgentOrder = [...activeOrders].sort(
     (a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
   )[0];
 
-  const myHours = workingHours.filter((h) => h.artisanId === artisanId);
-  const hoursThisWeek = myHours.reduce((sum, h) => sum + h.durationHours, 0);
+  const totalBaseline = artisans.reduce((sum, a) => sum + a.baselineMonthlyIncome, 0);
+  const totalCurrent = artisans.reduce((sum, a) => sum + a.currentMonthlyIncome, 0);
+  const avgGrowthPct = totalBaseline > 0
+    ? Math.round(((totalCurrent - totalBaseline) / totalBaseline) * 100)
+    : 0;
 
   const [selectedProductSpec, setSelectedProductSpec] = useState<ProductVisualSpec | null>(null);
   const {
@@ -373,8 +374,8 @@ export const ArtisanHome: React.FC = () => {
           </View>
           <Text style={styles.impactFeatureSub}>
             {language === 'hi'
-              ? 'कारीगरी से पहले और बाद की आय में वृद्धि (+276%) व आंकड़े'
-              : 'Before vs After income gains (+276%) across all artisans'}
+              ? `कारीगरी से पहले और बाद की आय में वृद्धि (+${avgGrowthPct}%) व आंकड़े`
+              : `Before vs After income gains (+${avgGrowthPct}%) across all artisans`}
           </Text>
         </View>
         <ChevronRight size={18} color={theme.colors.mutedGrey} />

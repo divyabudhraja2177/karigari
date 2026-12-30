@@ -10,7 +10,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { theme } from '../theme';
 import { useResponsive } from '../utils/responsive';
-import { Layers, Send, CheckCircle2, Clock } from 'lucide-react-native';
+import { Layers, Send } from 'lucide-react-native';
 
 export const ArtisanMaterials: React.FC = () => {
   const { currentUser, materials, materialRequests, createMaterialRequest, t, language } = useApp();
@@ -25,9 +25,10 @@ export const ArtisanMaterials: React.FC = () => {
   const [reason, setReason] = useState<string>('Need extra brass zips and cotton lining for next pouch batch');
 
   const handleSubmit = () => {
-    if (!selectedMaterialId || requestedQty <= 0) return;
-    createMaterialRequest(selectedMaterialId, requestedQty, reason);
-    setReason('');
+    const ok = createMaterialRequest(selectedMaterialId, requestedQty, reason);
+    if (ok) {
+      setReason('');
+    }
   };
 
   return (
@@ -173,7 +174,13 @@ export const ArtisanMaterials: React.FC = () => {
               ]}
             >
               <Text style={styles.statusBadgeText}>
-                {req.status === 'fulfilled' ? t.statusFulfilled : req.status === 'approved' ? t.statusApproved : t.statusPending}
+                {req.status === 'fulfilled'
+                  ? t.statusFulfilled
+                  : req.status === 'approved'
+                  ? t.statusApproved
+                  : req.status === 'rejected'
+                  ? (language === 'hi' ? 'अस्वीकृत' : 'Rejected')
+                  : t.statusPending}
               </Text>
             </View>
           </View>

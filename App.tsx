@@ -3,6 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -13,6 +14,7 @@ import {
 import { AppProvider, useApp } from './src/context/AppContext';
 import { theme } from './src/theme';
 import { useResponsive } from './src/utils/responsive';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { WelcomeScreen } from './src/components/WelcomeScreen';
 import { ArtisanHeader } from './src/components/ArtisanHeader';
 import { ArtisanNav } from './src/components/ArtisanNav';
@@ -26,8 +28,17 @@ import { ArtisanProfile } from './src/components/ArtisanProfile';
 import { MobileImpactAnalytics } from './src/components/MobileImpactAnalytics';
 
 const MainScreen: React.FC = () => {
-  const { hasPassedWelcome, currentTab, toast } = useApp();
+  const { isHydrated, hasPassedWelcome, currentTab, toast } = useApp();
   const { toastBottomOffset, horizontalPadding, contentMaxWidth } = useResponsive();
+
+  if (!isHydrated) {
+    return (
+      <View style={styles.loadingScreen}>
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color={theme.colors.dustyPinkDark} />
+      </View>
+    );
+  }
 
   if (!hasPassedWelcome) {
     return <WelcomeScreen />;
@@ -102,15 +113,23 @@ const MainScreen: React.FC = () => {
 
 export default function App() {
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <AppProvider>
-        <MainScreen />
-      </AppProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <AppProvider>
+          <MainScreen />
+        </AppProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingScreen: {
+    flex: 1,
+    backgroundColor: theme.colors.warmCream,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: theme.colors.white,
