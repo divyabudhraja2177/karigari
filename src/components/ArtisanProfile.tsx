@@ -47,14 +47,14 @@ export const ArtisanProfile: React.FC = () => {
   const artisanUsers = availableUsers.filter((u) => u.role === 'artisan');
 
   const handleCall = async () => {
-    const phoneUrl = 'tel:9820011223';
+    const phoneUrl = 'tel:9819482669';
     try {
       const supported = await Linking.canOpenURL(phoneUrl);
       if (!supported) {
         showToast(
           language === 'hi'
-            ? 'इस डिवाइस पर कॉल उपलब्ध नहीं है (98200 11223)'
-            : 'Phone calls are not supported on this device (98200 11223)',
+            ? 'इस डिवाइस पर कॉल उपलब्ध नहीं है (98194 82669)'
+            : 'Phone calls are not supported on this device (98194 82669)',
           'info'
         );
         return;
@@ -63,8 +63,8 @@ export const ArtisanProfile: React.FC = () => {
     } catch {
       showToast(
         language === 'hi'
-          ? 'कॉल शुरू नहीं हो सकी। कृपया 98200 11223 पर कॉल करें।'
-          : 'Could not open dialer. Call 98200 11223.',
+          ? 'कॉल शुरू नहीं हो सकी। कृपया 98194 82669 पर कॉल करें।'
+          : 'Could not open dialer. Call 98194 82669.',
         'error'
       );
     }
@@ -175,7 +175,7 @@ export const ArtisanProfile: React.FC = () => {
         <TouchableOpacity activeOpacity={0.8} onPress={handleCall} style={styles.callBtn}>
           <Phone size={15} color={theme.colors.sageGreenDark} />
           <Text style={styles.callBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-            {t.callCoordinator} (98200 11223)
+            {t.callCoordinator} (98194 82669)
           </Text>
         </TouchableOpacity>
       </View>

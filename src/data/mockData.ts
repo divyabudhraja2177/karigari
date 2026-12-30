@@ -835,7 +835,7 @@ export const demoUsers: User[] = [
     id: 'usr-pooja',
     name: 'Pooja Rao',
     hindiName: 'पूजा राव',
-    phone: '9820011223',
+    phone: '9819482669',
     role: 'admin',
     preferredLanguage: 'en',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'
